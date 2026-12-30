@@ -2,7 +2,9 @@
 A stablecoin payment rail: HTTP 402 server, Checkout contract, spending-limited agent wallet, local market.
 
 ## Deployed (Base Sepolia)
-Checkout: `TODO` | SpendingAccount: `TODO`
+Checkout: `0x4b5Fd7DabCE6E00Cc06Ccf6396395c066a3cD1D6` | SpendingAccount: `0x8348B88a53Ac510F035998f266cfaabFFa5f1165`
+USDC (Base Sepolia): `0x036CbD53842c5426634e7929541eC2318f3dCF7e`
+Tx hashes: Checkout `0xbb03669099cdfc867caf63fd57a57eff80300108ed8fcb469bfef3d76bbdbfcf`, SpendingAccount `0x05acc8862768a485b990d1855a82d40590578c212302c56bb9ffa1d03b919412`, setMerchant `0x7a6982d37879988566193af8aa06efb78c4e301bac933085fa7aa257938eb094`
 
 ## Run locally
 Needs Node 20.6+ and Foundry. `npm install`, then `npm start`, then open http://127.0.0.1:3000
