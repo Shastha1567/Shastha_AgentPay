@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8"><title>AgentPay Market</title>
+<style>
+  body { font-family: system-ui; max-width: 900px; margin: auto; padding: 1rem }
+  section { border: 1px solid #ccc; border-radius: 8px; padding: .5rem 1rem; margin: .7rem 0; overflow-x: auto }
+  button { margin: 3px; padding: .4rem .7rem } input { width: 4rem }
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+const usd = (v) => (Number(v) / 1e6).toFixed(2);
+const post = (path) => fetch("/api/" + path, { method: "POST" });
+
+function App() {
+  const [s, setS] = useState(null);
+  const [cap, setCap] = useState(10);
+  const [daily, setDaily] = useState(20);
+
+  useEffect(() => {
+    const load = () => fetch("/api/state").then((r) => r.json()).then((d) => d.policy && setS(d)).catch(() => {});
+    load();
+    const t = setInterval(load, 1500);
+    return () => clearInterval(t);
+  }, []);
+
+  if (!s) return <p>Loading chain state...</p>;
+  const Tx = ({ hash }) => hash &&
+    <a href={(s.local ? "/tx/" : "https://sepolia.basescan.org/tx/") + hash} target="_blank"> {hash.slice(0, 10)}…</a>;
+  const p = s.policy;
+
+  return <div>
+    <h1>AgentPay Market</h1>
+    <section><h3>Catalog</h3>
+      {Object.entries(s.items).map(([key, it]) =>
+        <div key={key}>{it.name}: {usd(it.price)} USDC (merchant {it.shop}) <button onClick={() => post("buy/" + key)}>Agent, buy</button></div>)}
+    </section>
+    <section><h3>Demo scenarios</h3>
+      {["success", "cap", "daily", "merchant", "revoke", "expired", "double", "reset"].map((n) =>
+        <button key={n} onClick={() => post("scenario/" + n)}>{n}</button>)}
+    </section>
+    <section><h3>Live activity</h3>
+      {s.feed.slice().reverse().map((f, i) => <div key={i}>{f.msg}<Tx hash={f.hash} /></div>)}
+    </section>
+    <section><h3>Contract state</h3>
+      <p>Spent today {usd(p.spent)} / {usd(p.daily)}, per payment cap {usd(p.cap)}</p>
+      {Object.entries(s.balances).map(([k, v]) => <div key={k}>{k}: {usd(v)} USDC</div>)}
+      <p>{s.intents.map((i) => `#${i.id} ${usd(i.amount)} ${i.status}`).join(" | ")}</p>
+    </section>
+    <section><h3>Owner panel</h3>
+      <p>Agent: {p.agent} {p.paused && "(PAUSED)"}</p>
+      <p>Allowlist: A {p.shopA ? "yes" : "no"}, B {p.shopB ? "yes" : "no"}</p>
+      <button onClick={() => post("owner/pause")}>Pause / unpause</button>
+      <button onClick={() => post("owner/revoke")}>Revoke</button>
+      <button onClick={() => post("owner/restore")}>Restore agent</button>
+      <button onClick={() => post("owner/allow?shop=A")}>Toggle A</button>
+      <button onClick={() => post("owner/allow?shop=B")}>Toggle B</button>
+      <div>Cap <input value={cap} onChange={(e) => setCap(e.target.value)} /> Daily <input value={daily} onChange={(e) => setDaily(e.target.value)} />
+        <button onClick={() => post(`owner/limits?cap=${cap}&daily=${daily}`)}>Set limits</button></div>
+      <h4>History (contract events)</h4>
+      {s.history.map((h, i) => <div key={i}>{h.name} {h.args.amount && usd(h.args.amount)}<Tx hash={h.hash} /></div>)}
+    </section>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>

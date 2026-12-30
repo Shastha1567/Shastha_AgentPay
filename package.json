@@ -1,0 +1,7 @@
+{ "type": "module",
+  "scripts": {
+    "start": "tsx server/index.ts",
+    "server": "tsx --env-file=.env server/index.ts",
+    "agent": "tsx agent/agent.ts",
+    "agent:testnet": "tsx --env-file=.env agent/agent.ts" },
+  "dependencies": { "viem": "^2.21.0", "tsx": "^4.19.0" } }

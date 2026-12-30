@@ -1,8 +1,0 @@
-[profile.default]
-src = "contracts/src"
-test = "test"
-script = "script"
-out = "out"
-libs = ["lib"]
-solc = "0.8.24"
-remappings = ["@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
